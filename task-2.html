@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Simple Calculator</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      background: #0f172a;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+    }
+
+    .container {
+      background: #1e293b;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+      text-align: center;
+    }
+
+    h2 {
+      margin-bottom: 15px;
+    }
+
+    #display {
+      width: 100%;
+      padding: 12px;
+      font-size: 22px;
+      text-align: right;
+      border: none;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      background: #334155;
+      color: #fff;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 70px);
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .btn {
+      background: #475569;
+      border: none;
+      padding: 15px;
+      font-size: 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .btn:hover {
+      background: #64748b;
+    }
+
+    .equal {
+      grid-column: span 2;
+      background: #22c55e;
+      color: white;
+    }
+
+    .equal:hover {
+      background: #16a34a;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Calculator</h2>
+    <input type="text" id="display" readonly>
+
+    <div class="buttons">
+      <button class="btn" onclick="clearDisplay()">C</button>
+      <button class="btn" onclick="deleteChar()">DEL</button>
+      <button class="btn" onclick="appendValue('%')">%</button>
+      <button class="btn" onclick="appendValue('/')">/</button>
+
+      <button class="btn" onclick="appendValue('7')">7</button>
+      <button class="btn" onclick="appendValue('8')">8</button>
+      <button class="btn" onclick="appendValue('9')">9</button>
+      <button class="btn" onclick="appendValue('*')">*</button>
+
+      <button class="btn" onclick="appendValue('4')">4</button>
+      <button class="btn" onclick="appendValue('5')">5</button>
+      <button class="btn" onclick="appendValue('6')">6</button>
+      <button class="btn" onclick="appendValue('-')">-</button>
+
+      <button class="btn" onclick="appendValue('1')">1</button>
+      <button class="btn" onclick="appendValue('2')">2</button>
+      <button class="btn" onclick="appendValue('3')">3</button>
+      <button class="btn" onclick="appendValue('+')">+</button>
+
+      <button class="btn" onclick="appendValue('0')">0</button>
+      <button class="btn" onclick="appendValue('.')">.</button>
+      <button class="btn equal" onclick="calculate()">=</button>
+    </div>
+  </div>
+
+  <script>
+    const display = document.getElementById('display');
+    let justEvaluated = false;
+
+    function appendValue(value) {
+      if (justEvaluated) {
+        if (isDigitOrDot(value)) {
+          display.value = value;
+          justEvaluated = false;
+          return;
+        }
+        justEvaluated = false; 
+      }
+
+      if (display.value === "0" && value === "0") return;
+      display.value += value;
+    }
+
+    function clearDisplay() {
+      display.value = '';
+      justEvaluated = false;
+    }
+
+    function deleteChar() {
+      if (justEvaluated) justEvaluated = false;
+      display.value = display.value.slice(0, -1);
+    }
+
+    function calculate() {
+      try {
+        if (display.value.trim() === '') return;
+        const sanitized = sanitizeExpression(display.value);
+        const result = eval(sanitized);
+        display.value = String(result);
+        justEvaluated = true;
+      } catch (e) {
+        display.value = 'Error';
+        justEvaluated = false;
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const key = e.key;
+      if (!isNaN(key) || ['+', '-', '*', '/', '%', '.'].includes(key)) {
+        appendValue(key);
+      } else if (key === 'Enter') {
+        e.preventDefault();
+        calculate();
+      } else if (key === 'Backspace') {
+        deleteChar();
+      } else if (key === 'Escape') {
+        clearDisplay();
+      }
+    });
+
+    function isDigitOrDot(ch) {
+      return /^[0-9.]$/.test(ch);
+    }
+
+    function sanitizeExpression(expr) {
+      return expr.replace(/(?!^)[+\-*/%]{2,}/g, (match) => match.slice(-1));
+    }
+  </script>
+</body>
+</html>
